@@ -6,7 +6,7 @@ from typing import List, Dict, Tuple
 import numpy as np
 import faiss
 from sentence_transformers import SentenceTransformer
-import pickle
+import json
 from pathlib import Path
 
 
@@ -152,27 +152,27 @@ class VectorStore:
         index_path = self.vector_db_path / f"{name}.index"
         faiss.write_index(self.index, str(index_path))
         
-        # Save documents
-        docs_path = self.vector_db_path / f"{name}_docs.pkl"
-        with open(docs_path, 'wb') as f:
-            pickle.dump(self.documents, f)
+        # Save documents (JSON — safe alternative to pickle)
+        docs_path = self.vector_db_path / f"{name}_docs.json"
+        with open(docs_path, 'w', encoding='utf-8') as f:
+            json.dump(self.documents, f)
         
         print(f" Saved vector store to {self.vector_db_path}")
     
     def load(self, name: str = "vector_store"):
         """Load index and documents from disk. Called automatically on init."""
         index_path = self.vector_db_path / f"{name}.index"
-        docs_path  = self.vector_db_path / f"{name}_docs.pkl"
-        
+        docs_path  = self.vector_db_path / f"{name}_docs.json"
+
         if not index_path.exists() or not docs_path.exists():
             return False
-        
+
         try:
             # Load FAISS index
             self.index = faiss.read_index(str(index_path))
-            # Load documents
-            with open(docs_path, 'rb') as f:
-                self.documents = pickle.load(f)
+            # Load documents safely via JSON
+            with open(docs_path, 'r', encoding='utf-8') as f:
+                self.documents = json.load(f)
             print(f" Loaded persisted vector store: {len(self.documents)} chunks from {index_path}")
             return True
         except Exception as e:

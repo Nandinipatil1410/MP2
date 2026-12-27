@@ -26,6 +26,7 @@ ALLOWED_EXTENSIONS = {"pdf", "txt", "docx"}
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+app.secret_key = os.getenv("FLASK_SECRET_KEY") or os.urandom(24).hex()
 
 STATE: dict[str, Any] = {
     "orchestrator": None,
@@ -308,4 +309,5 @@ def auto_initialize():
 auto_initialize()
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8501, debug=True)
+    # Security: bind to localhost only and disable Werkzeug interactive debugger
+    app.run(host="127.0.0.1", port=8501, debug=False)
